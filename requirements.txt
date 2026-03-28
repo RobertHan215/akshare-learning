@@ -1,0 +1,32 @@
+# AKShare 学习项目依赖
+
+# 核心数据获取库
+akshare>=1.12.0
+
+# 数据处理和分析
+pandas>=2.0.0
+numpy>=1.24.0
+
+# 数据可视化
+matplotlib>=3.7.0
+seaborn>=0.12.0
+plotly>=5.14.0
+
+# Jupyter 支持
+jupyter>=1.0.0
+ipykernel>=6.0.0
+
+# 数据处理工具
+openpyxl>=3.1.0  # 支持 Excel 文件
+xlrd>=2.0.0
+
+# 日期时间处理
+python-dateutil>=2.8.0
+
+# HTTP 请求
+requests>=2.31.0
+
+# 开发工具
+black>=23.0.0
+flake8>=6.0.0
+pytest>=7.4.0
