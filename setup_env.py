@@ -119,28 +119,71 @@ def install_dependencies():
 
     # 确定 pip 路径
     system = platform.system()
-    if system == "Windows":
-        pip_path = os.path.join(venv_dir, "Scripts", "pip")
-    else:
-        pip_path = os.path.join(venv_dir, "bin", "pip")
 
-    if not os.path.exists(pip_path):
-        print(f"找不到 pip: {pip_path}")
-        return False
+    # Windows 系统
+    if system == "Windows":
+        scripts_dir = os.path.join(venv_dir, "Scripts")
+        # 检查可能的 pip 可执行文件
+        pip_candidates = ["pip.exe", "pip3.exe", "pip3.11.exe", "pip"]
+        pip_path = None
+
+        for candidate in pip_candidates:
+            candidate_path = os.path.join(scripts_dir, candidate)
+            if os.path.exists(candidate_path):
+                pip_path = candidate_path
+                break
+
+        if not pip_path:
+            print(f"在 {scripts_dir} 中找不到 pip 可执行文件")
+            print(f"目录内容: {os.listdir(scripts_dir) if os.path.exists(scripts_dir) else '目录不存在'}")
+            return False
+    else:
+        # Linux/Mac 系统
+        bin_dir = os.path.join(venv_dir, "bin")
+        pip_candidates = ["pip", "pip3", "pip3.11"]
+        pip_path = None
+
+        for candidate in pip_candidates:
+            candidate_path = os.path.join(bin_dir, candidate)
+            if os.path.exists(candidate_path):
+                pip_path = candidate_path
+                break
+
+        if not pip_path:
+            print(f"在 {bin_dir} 中找不到 pip 可执行文件")
+            return False
+
+    print(f"找到 pip: {pip_path}")
 
     # 升级 pip
-    run_command(f'"{pip_path}" install --upgrade pip', "升级 pip")
+    print(f"\n▶ 升级 pip")
+    print(f"  命令: {pip_path} install --upgrade pip")
+
+    # 直接使用 subprocess 调用，避免路径问题
+    try:
+        subprocess.run([pip_path, "install", "--upgrade", "pip"],
+                      check=True, capture_output=True, text=True)
+        print("  ✓ pip 升级成功")
+    except subprocess.CalledProcessError as e:
+        print(f"  ✗ pip 升级失败: {e}")
+        # 继续尝试安装依赖，可能 pip 已经是最新版
 
     # 安装 requirements.txt 中的依赖
     if os.path.exists("requirements.txt"):
-        success = run_command(
-            f'"{pip_path}" install -r requirements.txt',
-            "安装项目依赖"
-        )
-        if success:
-            print("\n✓ 所有依赖安装完成！")
+        print(f"\n▶ 安装项目依赖")
+        print(f"  命令: {pip_path} install -r requirements.txt")
+
+        try:
+            result = subprocess.run([pip_path, "install", "-r", "requirements.txt"],
+                                  check=True, capture_output=True, text=True)
+            print("  ✓ 所有依赖安装完成！")
+            if result.stdout.strip():
+                print(f"  输出: {result.stdout.strip()[:200]}...")  # 只显示前200字符
             return True
-        else:
+        except subprocess.CalledProcessError as e:
+            print(f"  ✗ 安装依赖失败: {e}")
+            if e.stderr:
+                print(f"  错误: {e.stderr.strip()[:500]}")  # 只显示前500字符
             return False
     else:
         print("✗ 找不到 requirements.txt 文件")
